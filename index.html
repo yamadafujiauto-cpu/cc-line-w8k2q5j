@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Claude Code パワーアップ計画｜LINE通知 導入ガイド（叩き台）</title>
+<style>
+  :root{
+    --blue:#0095D9; --navy:#00467A; --sky:#e6f5fc; --sky2:#f4fbff;
+    --ink:#1b2733; --gray:#5b6b78; --line:#d8e6ef; --warn:#e6772e; --ok:#2a9d5c;
+    --card:#ffffff; --shadow:0 4px 18px rgba(0,70,122,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;
+    color:var(--ink); background:var(--sky2); line-height:1.75; font-size:16px;
+  }
+  a{color:var(--navy)}
+  /* ヘッダー */
+  header.hero{
+    background:linear-gradient(135deg,var(--navy),var(--blue));
+    color:#fff; padding:38px 20px 30px; text-align:center;
+  }
+  header.hero .badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+    padding:4px 14px;border-radius:999px;font-size:13px;margin-bottom:14px;letter-spacing:.04em}
+  header.hero h1{margin:0 0 8px;font-size:26px;line-height:1.4}
+  header.hero p{margin:0;opacity:.95;font-size:15px}
+  /* ナビ */
+  nav.toc{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);
+    box-shadow:0 2px 8px rgba(0,70,122,.06);overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+  nav.toc .inner{max-width:880px;margin:0 auto;padding:8px 12px;display:flex;gap:6px}
+  nav.toc a{display:inline-block;padding:7px 12px;border-radius:8px;color:var(--navy);text-decoration:none;
+    font-size:13.5px;font-weight:600;flex:0 0 auto}
+  nav.toc a:hover{background:var(--sky)}
+  /* レイアウト */
+  main{max-width:880px;margin:0 auto;padding:8px 16px 60px}
+  section{margin:30px 0;scroll-margin-top:60px}
+  .sec-head{display:flex;align-items:center;gap:10px;margin:26px 0 14px}
+  .sec-head .num{flex:0 0 auto;width:34px;height:34px;border-radius:9px;background:var(--blue);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+  .sec-head h2{margin:0;font-size:21px;color:var(--navy)}
+  .lead{color:var(--gray);font-size:15px;margin:-4px 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px;box-shadow:var(--shadow);margin:14px 0}
+  .hero-card{border-left:5px solid var(--blue)}
+  .note{background:var(--sky);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--navy)}
+  .warn{background:#fff5ec;border:1px solid #f5d6b8;border-radius:10px;padding:12px 14px;font-size:14px;color:#8a4b16}
+  .honest{background:#f6f8fa;border:1px dashed #c4d2dc;border-radius:10px;padding:10px 14px;font-size:13.5px;color:var(--gray)}
+  h3{color:var(--navy);margin:18px 0 8px;font-size:17px}
+  ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  /* チャプター表 */
+  table.ch{width:100%;border-collapse:collapse;font-size:14px}
+  table.ch th,table.ch td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+  table.ch th{background:var(--sky);color:var(--navy);position:sticky}
+  table.ch td.t{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--blue);font-weight:700;width:64px}
+  table.ch tr.hot td{background:#fff7e9}
+  .pin{display:inline-block;background:var(--warn);color:#fff;font-size:11px;padding:1px 7px;border-radius:999px;margin-left:6px}
+  /* ステップ */
+  .step{display:flex;gap:14px;margin:16px 0;align-items:flex-start}
+  .step .n{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:flex;
+    align-items:center;justify-content:center;font-weight:700;font-size:15px}
+  .step .b{flex:1}
+  .step .b h4{margin:2px 0 4px;font-size:16px;color:var(--ink)}
+  .step .b p{margin:0 0 4px;font-size:14.5px;color:var(--gray)}
+  /* フォーム */
+  .form-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:8px 0}
+  label.fld{display:block;font-size:14px;font-weight:600;color:var(--navy);margin-bottom:4px}
+  input[type=text],input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:14px;font-family:inherit}
+  input:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+  .checks{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .checks label{display:flex;align-items:center;gap:7px;background:var(--sky);border:1px solid var(--line);
+    padding:8px 12px;border-radius:9px;font-size:14px;cursor:pointer}
+  .checks input{width:17px;height:17px;accent-color:var(--blue)}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;border:none;
+    padding:12px 22px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn:hover{background:#007cb8}
+  .btn.sm{padding:7px 13px;font-size:13px;background:var(--navy)}
+  .btn.sm:hover{background:#013a63}
+  /* 出力 */
+  .out{margin-top:18px;display:none}
+  .out.show{display:block}
+  .out-block{margin:14px 0}
+  .out-block .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .out-block .bar b{color:var(--navy);font-size:14.5px}
+  pre.code{background:#0f2233;color:#e7f0f7;border-radius:11px;padding:14px;overflow:auto;font-size:12.5px;
+    line-height:1.6;font-family:"Consolas","SF Mono",Menlo,monospace;margin:0;max-height:380px}
+  .filehint{font-size:12.5px;color:var(--gray);margin-top:4px}
+  /* スキルカード */
+  .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .skill{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px;box-shadow:var(--shadow)}
+  .skill .slug{display:inline-block;background:#0f2233;color:#9fe0ff;font-family:monospace;font-size:12.5px;
+    padding:2px 9px;border-radius:6px;margin-bottom:8px}
+  .skill h4{margin:4px 0 6px;font-size:16px;color:var(--navy)}
+  .skill .k{font-size:13px;color:var(--gray);margin:3px 0}
+  .skill .k b{color:var(--ink)}
+  /* ロードマップ */
+  .phase{display:flex;gap:14px;margin:0;padding:14px 0;border-bottom:1px dashed var(--line)}
+  .phase:last-child{border-bottom:none}
+  .phase .when{flex:0 0 96px;font-weight:700;color:var(--blue);font-size:14px}
+  .phase .what{flex:1}
+  .phase .what b{color:var(--navy)}
+  .mark{display:inline-block;font-weight:700;border-radius:6px;padding:0 8px;font-size:13px;margin-right:6px}
+  .m-now{background:#e9f8ef;color:var(--ok)}
+  .m-soon{background:var(--sky);color:var(--navy)}
+  .m-goal{background:#fdeedd;color:var(--warn)}
+  /* 辞典 */
+  dl.dict dt{font-weight:700;color:var(--navy);margin-top:12px}
+  dl.dict dd{margin:2px 0 0;color:var(--gray);font-size:14.5px}
+  footer{text-align:center;color:var(--gray);font-size:13px;padding:30px 16px;border-top:1px solid var(--line);margin-top:30px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--navy);color:#fff;
+    padding:11px 20px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+  .toast.show{opacity:1}
+  @media(max-width:560px){
+    header.hero h1{font-size:21px}
+    .sec-head h2{font-size:19px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="badge">社内共有版 ／ フジ自動車工業</div>
+  <h1>Claude Code パワーアップ計画</h1>
+  <p>動画でやっていた「AI秘書 × LINE通知」を、あなたもやるためのガイド</p>
+</header>
+
+<nav class="toc">
+  <div class="inner">
+    <a href="#summary">① 動画の要約</a>
+    <a href="#line">② LINE通知ウィザード</a>
+    <a href="#skills">③ スキル</a>
+    <a href="#agents">④ サブエージェント</a>
+    <a href="#roadmap">⑤ ロードマップ</a>
+    <a href="#dict">⑥ 用語辞典</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- 部下向け はじめに -->
+  <div class="card hero-card" style="margin-top:18px">
+    <h3 style="margin-top:0">📣 はじめに（フジ自動車工業のみなさんへ）</h3>
+    <p style="margin:4px 0">これは、<b>Claude Code の作業状況をスマホのLINEで受け取れるようにする</b>ための社内向けガイドです。
+    席を外していても「承認して」「終わったよ」がLINEに届くので、PCに張り付かなくて済みます。</p>
+    <ul style="margin:8px 0">
+      <li><b>所要：約15分</b>。むずかしい知識は不要です。下の「② LINE通知ウィザード」の手順どおりに進めるだけ。</li>
+      <li>入力したトークン等は<b>この画面の中だけ</b>で処理され、どこにも送信されません（安全）。</li>
+      <li>設定ファイルは<b>全員同じ</b>でOK（各自のユーザー名は自動で解決されます）。</li>
+      <li>つまずいたら、Claude Code に<b>この画面を見せて「この通りに設定して」</b>と頼めば代わりにやってくれます。</li>
+    </ul>
+    <p style="margin:4px 0 0;color:var(--gray)">※ 前提：自分のPCで Claude Code が使えること。未導入の方は先に導入だけ済ませてください。</p>
+  </div>
+
+  <!-- ① 動画の要約 -->
+  <section id="summary">
+    <div class="sec-head"><div class="num">1</div><h2>この動画の要約（学びポイント）</h2></div>
+    <p class="lead">「【Claude Code実演】ITエンジニアのためのskillsとサブエージェント」（チャンネル：エンジニアファースト）</p>
+
+    <div class="card">
+      <h3>誰が・何をしている動画か</h3>
+      <ul>
+        <li>出演：ゲスト＝<b>上坂大地郎さん（株式会社デュスク 代表取締役）</b>／ホスト＝丸山兼冬さん（グラントホープ）。</li>
+        <li>上坂さんが<b>実際の業務で毎日使っている「35個のスキル」と「3つのサブエージェント」</b>の中身を公開。</li>
+        <li><b>毎朝のTODO通知・入金チェック・メール下書き・資料作成</b>まで、Claude Code を<b>「AI秘書」（彼の場合は “フライデー” という名前）</b>として動かしている。</li>
+        <li>「会社経営モードから “秘書プロジェクト” に行き着いた経緯」まで踏み込む内容＝<b>経営者が自分の事務をAIに任せていく</b>話。専務の立場とそのまま重なります。</li>
+      </ul>
+    </div>
+
+    <div class="card hero-card">
+      <h3>👉 この動画の“本質”（ここが大事）</h3>
+      <p style="margin:4px 0 0">あなたが惹かれた <b>「LINEで連絡が来る」</b> は、単独の機能ではありません。本質は——</p>
+      <p style="font-size:17px;color:var(--navy);font-weight:700;margin:8px 0">
+        自分専用の「AI秘書」を作って定例の事務を任せ、<br>その節目（承認待ち・完了など）を LINE で知らせる、という運用。</p>
+      <p style="margin:0;color:var(--gray)">だから本ガイドは「LINE通知の導入」を入口にしつつ、最終ゴールを<b>あなた版AI秘書</b>に置いています。</p>
+    </div>
+
+    <div class="card">
+      <h3>目次（チャプター）と中身</h3>
+      <p class="honest" style="margin:0 0 10px">※ 各行の補足は<strong>目次タイトルからの読み取り</strong>です。この動画は字幕（話し言葉）を公開しておらず、逐語は取得できなかったため、一言一句は載せていません。気になる箇所があれば、その時間を見て教えてください。深掘りします。</p>
+      <table class="ch">
+        <thead><tr><th>時間</th><th>章タイトル ／ 中身の見当</th></tr></thead>
+        <tbody>
+          <tr><td class="t">0:00</td><td>AI秘書を使って仕事を任せてみよう（全体像・導入）</td></tr>
+          <tr><td class="t">1:36</td><td>Skillsについて（スキルとは何か）</td></tr>
+          <tr><td class="t">2:33</td><td>サブエージェントについて（分担のしくみ）</td></tr>
+          <tr><td class="t">3:47</td><td>上坂流 Claude Code 活用術</td></tr>
+          <tr><td class="t">6:26</td><td>サブエージェント・Skill の作り方</td></tr>
+          <tr><td class="t">7:03</td><td>実際に使っている Skills とサブエージェント（35個＋3つを公開）</td></tr>
+          <tr><td class="t">11:38</td><td>会社員の Claude Code 活用法</td></tr>
+          <tr><td class="t">12:33</td><td>AIで生まれた時間はどうしている？</td></tr>
+          <tr><td class="t">13:18</td><td>AI特有のエラーは発生する？</td></tr>
+          <tr class="hot"><td class="t">14:21</td><td>AI秘書を活用した開発方法<span class="pin">あなたが見た 15:16 はこの章</span></td></tr>
+          <tr><td class="t">16:00</td><td>デュスク社のAI活用について</td></tr>
+          <tr><td class="t">18:59</td><td>開発での Skills とサブエージェント活用法</td></tr>
+          <tr><td class="t">23:10</td><td>Skill 作成を実演（実際に作るところ）</td></tr>
+          <tr><td class="t">28:48</td><td>AI秘書の活用法</td></tr>
+          <tr><td class="t">30:10</td><td>“フライデー”（AI秘書）の開発期間について</td></tr>
+          <tr><td class="t">30:30</td><td>秘書プロジェクトにした経緯</td></tr>
+          <tr><td class="t">30:56</td><td>Git で複数PCを同期</td></tr>
+          <tr><td class="t">31:50</td><td>Skill の作り方</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>3つの言葉を、やさしく</h3>
+      <ul>
+        <li><b>スキル（Skills）</b>＝Claude に「自分専用の手順書・ルール」を覚えさせるテキスト1枚。毎回同じ指示を出さなくても、いつもの流儀で動く。</li>
+        <li><b>サブエージェント</b>＝大きな調べ物や処理を「別の担当者」に分担させ、要点だけ受け取るしくみ。</li>
+        <li><b>フック（hooks）＝通知の正体</b>。作業の節目（承認待ち・入力待ち・完了）に、外部（＝LINE）へ自動でメッセージを送る設定。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ② LINE通知ウィザード -->
+  <section id="line">
+    <div class="sec-head"><div class="num">2</div><h2>【主役】LINE通知 導入ウィザード</h2></div>
+    <p class="lead">スマホのLINEに「承認して／手が止まったよ／終わったよ」が届くようにします。PCを離れていても気づけます。</p>
+
+    <div class="warn">
+      ⚠️ <b>前提</b>：旧「LINE Notify」は <b>2025年3月末で終了</b> しました。今は <b>LINE Messaging API</b>（自分専用のLINE公式アカウント）から送ります。無料枠は <b>月200通</b> まで（超過は有料）。
+    </div>
+
+    <div class="card">
+      <h3>手順（まずLINE側を準備）</h3>
+
+      <div class="step"><div class="n">1</div><div class="b">
+        <h4>通知用のチャネルを作る</h4>
+        <p><a href="https://developers.line.biz/console/" target="_blank" rel="noopener">LINE Developers コンソール</a> にログイン → 「プロバイダー」を新規作成 → その中に <b>Messaging API チャネル</b> を作成します（名前は「自分用通知」などでOK）。</p>
+      </div></div>
+
+      <div class="step"><div class="n">2</div><div class="b">
+        <h4>トークンと自分のIDを取得</h4>
+        <p>作ったチャネルの設定画面で：<br>
+        ・<b>チャネルアクセストークン（長期）</b>＝「Messaging API設定」タブで発行。<br>
+        ・<b>自分の userId</b>＝「チャネル基本設定（Basic settings）」の「Your user ID」。</p>
+      </div></div>
+
+      <div class="step"><div class="n">3</div><div class="b">
+        <h4>スマホで友だち追加</h4>
+        <p>「Messaging API設定」のQRコードを、自分のスマホのLINEで読み取って<b>友だち追加</b>します。これをしないと通知（push）が届きません。</p>
+      </div></div>
+
+      <div class="step"><div class="n">4</div><div class="b">
+        <h4>下のフォームに入れて「設定を生成」</h4>
+        <p>取得した値を入れると、<b>必要なファイルの中身を自動で作ります</b>。あとは貼るだけ。<br>
+        <span style="color:var(--ok);font-weight:700">入力した値はこの画面の中だけで処理され、どこにも送信しません（オフラインでも動きます）。</span></p>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <h3>設定ジェネレーター</h3>
+      <div class="form-grid">
+        <div>
+          <label class="fld" for="token">チャネルアクセストークン（長期）</label>
+          <input type="text" id="token" placeholder="例：abcd1234.....（長い英数字）" autocomplete="off">
+        </div>
+        <div>
+          <label class="fld" for="uid">自分の userId</label>
+          <input type="text" id="uid" placeholder="例：U1234567890abcdef..." autocomplete="off">
+        </div>
+        <div>
+          <label class="fld">通知する場面（複数可）</label>
+          <div class="checks">
+            <label><input type="checkbox" id="c_perm" checked> 承認待ち（あなたの許可待ち）</label>
+            <label><input type="checkbox" id="c_idle" checked> 入力待ち・手が止まった</label>
+            <label><input type="checkbox" id="c_stop" checked> 処理が完了したとき</label>
+          </div>
+        </div>
+        <div>
+          <label class="fld" for="supp">完了通知の抑制（分）＝この分数以内の連続完了は通知しない</label>
+          <input type="number" id="supp" value="10" min="0" max="120" style="max-width:120px">
+          <div class="filehint">対話のたびに「完了」通知が飛ぶと月200通をすぐ使い切ります。10分程度の抑制を推奨。</div>
+        </div>
+      </div>
+      <div class="note" style="margin-top:4px">💡 置き場所は<b>全員共通</b>です（各自のPCのユーザー名は自動で解決されます）。スクリプトは <code>%USERPROFILE%\.claude\hooks\line-notify.ps1</code> に保存してください。<code>%USERPROFILE%</code> は「自分のユーザーフォルダ（C:\Users\自分の名前）」のことです。</div>
+      <button class="btn" id="gen">⚙️ 設定を生成する</button>
+
+      <div class="out" id="out">
+        <div class="note" style="margin-top:16px">下の2つを作りました。<b>(A) スクリプト</b>と <b>(B) 設定</b>を、それぞれの置き場所に保存／貼り付けてください。難しければ、この画面を私（Claude）に見せて「この通りにセットして」と言うだけでOKです。</div>
+
+        <div class="out-block">
+          <div class="bar"><b>(A) line-notify.ps1 ＜通知を送るスクリプト＞</b><button class="btn sm" data-copy="ps">📋 コピー</button></div>
+          <pre class="code" id="ps-out"></pre>
+          <div class="filehint">保存先 → <span id="path-hint">%USERPROFILE%\.claude\hooks\line-notify.ps1</span>（hooks フォルダが無ければ作成。アドレス欄に %USERPROFILE% と打つと自分のフォルダが開きます）</div>
+        </div>
+
+        <div class="out-block">
+          <div class="bar"><b>(B) settings.json に貼る hooks 設定</b><button class="btn sm" data-copy="json">📋 コピー</button></div>
+          <pre class="code" id="json-out"></pre>
+          <div class="filehint">貼り付け先 → %USERPROFILE%\.claude\settings.json の中（すでに <code>hooks</code> がある場合は中身を統合）。この設定は<b>全員同じ</b>で、書き換え不要です。</div>
+        </div>
+
+        <div class="out-block">
+          <div class="bar"><b>(C) 動作テスト</b></div>
+          <div class="note">保存・貼り付け後、Claude Code を再起動 → 何か作業させて「承認待ち」や「完了」になると、LINEに届きます。手動で試すなら PowerShell で <code>'{"hook_event_name":"Stop"}' | powershell -File "$env:USERPROFILE\.claude\hooks\line-notify.ps1"</code> を実行。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ スキル -->
+  <section id="skills">
+    <div class="sec-head"><div class="num">3</div><h2>次の一手①：スキルで「あなたの流儀」を覚えさせる</h2></div>
+    <p class="lead">あなたが毎回している“決まりごと”をスキルにすると、毎回言わなくても自動で守られます。作り方は <b>「◯◯のスキルを作って」と私に頼むだけ</b>。</p>
+
+    <div class="grid2">
+      <div class="skill">
+        <span class="slug">tanitsu-html</span>
+        <h4>単一HTML 標準ルール</h4>
+        <div class="k"><b>いつ効く：</b>ツールを作るとき</div>
+        <div class="k"><b>効果：</b>成果物は単一HTML／ブランド水色#0095D9／PWAアイコンはbtoa禁止（SVG＋encodeURIComponent）を毎回自動で適用</div>
+      </div>
+      <div class="skill">
+        <span class="slug">fuji-brand</span>
+        <h4>ブランド適用</h4>
+        <div class="k"><b>いつ効く：</b>資料・LP作成時</div>
+        <div class="k"><b>効果：</b>配色（水色／ネイビー）とトーンが常に統一。マッハ車検だけ赤の例外も記憶</div>
+      </div>
+      <div class="skill">
+        <span class="slug">shamei-check</span>
+        <h4>社名チェック</h4>
+        <div class="k"><b>いつ効く：</b>文章・資料を作るとき</div>
+        <div class="k"><b>効果：</b>「フジ自動車工業株式会社」を正式表記で統一。富士オート等の誤記を自動で弾く</div>
+      </div>
+      <div class="skill">
+        <span class="slug">koukai-security</span>
+        <h4>公開前セキュリティ</h4>
+        <div class="k"><b>いつ効く：</b>社外公開・GitHub Pages前</div>
+        <div class="k"><b>効果：</b>noindex＋簡易パスコード＋実データはPC内のみ、を公開前に自動チェック（贈答品・社用携帯方式）</div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px">スキルは <code>%USERPROFILE%\.claude\skills\&lt;名前&gt;\SKILL.md</code> に置くだけ。全プロジェクトで効きます。まずは1つ作って“育てる”のがコツ。</div>
+  </section>
+
+  <!-- ④ サブエージェント -->
+  <section id="agents">
+    <div class="sec-head"><div class="num">4</div><h2>次の一手②：サブエージェント（今は軽めでOK）</h2></div>
+    <div class="card">
+      <p style="margin-top:0"><b>使いどころ：</b>大量のCSV取り込み・たくさんの調べ物・複数の資料を横断する作業など、「量が多くて本筋が埋もれる」仕事を“別の担当者”に出して、要点だけ受け取りたいとき。</p>
+      <p style="margin-bottom:0;color:var(--gray)"><b>正直なところ：</b>あなたの今の中心（単一HTMLツール作り）では出番は限定的です。まずは<b>LINE通知</b>と<b>スキル</b>から。サブエージェントは、上の「AI秘書」を本格化する段階で使えば十分です。</p>
+    </div>
+  </section>
+
+  <!-- ⑤ ロードマップ -->
+  <section id="roadmap">
+    <div class="sec-head"><div class="num">5</div><h2>ロードマップ</h2></div>
+    <p class="lead">ゴールは「あなた版AI秘書」。まずは一番すぐ効く通知から、小さく始めます。</p>
+    <div class="card">
+      <div class="phase">
+        <div class="when">今日<br>約15分</div>
+        <div class="what"><span class="mark m-now">◎ まず</span><b>LINE通知を入れる</b>（承認待ち＋入力待ち）。<br>一番すぐ効果が出る。上のウィザードで設定を作るだけ。</div>
+      </div>
+      <div class="phase">
+        <div class="when">今週</div>
+        <div class="what"><span class="mark m-soon">○ 次に</span><b>完了通知＋抑制</b>を追加。<b>個人スキルを1つ</b>作る（単一HTML標準ルール）。</div>
+      </div>
+      <div class="phase">
+        <div class="when">今月</div>
+        <div class="what"><span class="mark m-soon">○</span>スキルを<b>3〜5個</b>に拡張（ブランド／社名／公開前セキュリティ）。繰り返し作業をスキル化していく。</div>
+      </div>
+      <div class="phase">
+        <div class="when">来月〜</div>
+        <div class="what"><span class="mark m-soon">○</span>大きな調査・取り込みで<b>サブエージェント</b>を試す。設定を<b>部下のPCにも展開</b>（属人化の解消）。</div>
+      </div>
+      <div class="phase">
+        <div class="when">ゴール</div>
+        <div class="what"><span class="mark m-goal">★ 北極星</span><b>あなた版「AI秘書」</b>＝上坂さんの運用を自社に置き換え。<br>
+        <b>毎朝のTODO・予定通知</b>／<b>未入金リスト</b>（＝あなたの業務自動化ロードマップの“入金チェック”）／<b>メール下書き</b>を、スキル＋定期実行で回し、結果をLINEへ。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑥ 用語辞典 -->
+  <section id="dict">
+    <div class="sec-head"><div class="num">6</div><h2>用語やさしい辞典</h2></div>
+    <div class="card">
+      <dl class="dict">
+        <dt>スキル（Skills）</dt><dd>Claude に手順やルールを覚えさせるテキスト1枚（SKILL.md）。自分専用の“マニュアル”。</dd>
+        <dt>サブエージェント</dt><dd>別の作業担当。量の多い仕事を任せ、要点だけ戻してもらう。</dd>
+        <dt>フック（hooks）</dt><dd>作業の節目に自動で何かを実行する仕掛け。今回の「LINEに通知」がこれ。</dd>
+        <dt>CLAUDE.md</dt><dd>Claude がいつも読む“常識メモ”。あなたの会社情報や好みが書いてある。</dd>
+        <dt>Messaging API</dt><dd>LINE公式アカウントからメッセージを送るための仕組み。旧 LINE Notify の後継。</dd>
+        <dt>チャネルアクセストークン</dt><dd>「このアカウントから送る権限」を証明する長い合言葉。他人に見せない。</dd>
+        <dt>userId</dt><dd>あなた自身を指すLINEのID。ここに通知を送る宛先。</dd>
+      </dl>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  社内共有版 v1 ／ フジ自動車工業 社内ツール ／ 参考動画：エンジニアファースト「Claude Code実演」<br>
+  ※ この資料はフジ自動車工業の社内向けです（社外共有はお控えください）。
+</footer>
+
+<div class="toast" id="toast">コピーしました</div>
+
+<!-- PowerShell スクリプトのひな型（プレーンテキスト：バッククォートや\\を安全に保持） -->
+<script type="text/plain" id="tpl-ps">
+# ============================================================
+#  line-notify.ps1  -  Claude Code の節目を LINE に通知する
+#  （このファイルは設定ジェネレーターが自動生成しました）
+# ============================================================
+$ErrorActionPreference = 'SilentlyContinue'
+
+# ===== 設定（ここをあなたの値に） =====
+$Token   = '__TOKEN__'        # チャネルアクセストークン（長期）
+$UserId  = '__USERID__'       # 自分の userId
+$NotifyPermission = __PERM__   # 承認待ちを通知
+$NotifyIdle       = __IDLE__   # 入力待ちを通知
+$NotifyStop       = __STOP__   # 完了を通知
+$StopSuppressMin  = __SUPP__   # 完了通知の抑制（分）
+# =====================================
+
+# Claude Code から来る JSON（標準入力）を読む
+$raw = [Console]::In.ReadToEnd()
+if (-not $raw) { exit 0 }
+try { $hook = $raw | ConvertFrom-Json } catch { exit 0 }
+
+$eventName = $hook.hook_event_name
+$msg = $null
+
+if ($eventName -eq 'Notification') {
+    switch ($hook.notification_type) {
+        'permission_prompt' {
+            if ($NotifyPermission) {
+                $detail = if ($hook.message) { "`n" + $hook.message } else { '' }
+                $msg = "🔔 Claudeが承認待ちです。確認してください。" + $detail
+            }
+        }
+        'idle_prompt' {
+            if ($NotifyIdle) { $msg = "💬 Claudeが入力待ちです（手が止まりました）。" }
+        }
+        default { }   # その他の通知は無視
+    }
+}
+elseif ($eventName -eq 'Stop') {
+    if ($NotifyStop) {
+        # 連続完了の抑制（前回送信から指定分以内なら送らない）
+        $stamp = Join-Path $env:TEMP 'claude_line_last_stop.txt'
+        $send = $true
+        if (Test-Path $stamp) {
+            try {
+                $last = [DateTime]::Parse((Get-Content $stamp -Raw).Trim())
+                if (((Get-Date) - $last).TotalMinutes -lt $StopSuppressMin) { $send = $false }
+            } catch { }
+        }
+        if ($send) {
+            $msg = "✅ Claudeの作業が完了しました。"
+            (Get-Date).ToString('o') | Set-Content $stamp
+        }
+    }
+}
+
+if (-not $msg) { exit 0 }
+if ([string]::IsNullOrWhiteSpace($Token) -or $Token -like '*ここに*') { exit 0 }   # トークン未入力なら送らない
+
+# LINE へ push（日本語の文字化け防止に UTF-8 で送る）
+$payload = @{ to = $UserId; messages = @(@{ type = 'text'; text = $msg }) } | ConvertTo-Json -Depth 5
+$bytes   = [System.Text.Encoding]::UTF8.GetBytes($payload)
+try {
+    Invoke-RestMethod -Method Post -Uri 'https://api.line.me/v2/bot/message/push' `
+        -Headers @{ Authorization = "Bearer $Token" } `
+        -ContentType 'application/json; charset=utf-8' `
+        -Body $bytes | Out-Null
+} catch { }
+exit 0
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  function buildPS(){
+    var tpl = $("tpl-ps").textContent;
+    var bool = function(b){ return b ? '$true ' : '$false'; };
+    return tpl
+      .replaceAll('__TOKEN__',  ($("token").value.trim() || '（ここにトークンを貼る）'))
+      .replaceAll('__USERID__', ($("uid").value.trim()   || '（ここにuserIdを貼る）'))
+      .replace('__PERM__', bool($("c_perm").checked))
+      .replace('__IDLE__', bool($("c_idle").checked))
+      .replace('__STOP__', bool($("c_stop").checked))
+      .replace('__SUPP__', String(parseInt($("supp").value,10) || 0))
+      .trim();
+  }
+
+  function buildJSON(){
+    // 全員共通：各自のユーザー名は $env:USERPROFILE で自動解決（書き換え不要）
+    var cmd = {
+      type: "command",
+      command: "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"$env:USERPROFILE\\.claude\\hooks\\line-notify.ps1\"",
+      shell: "powershell"
+    };
+    var hooks = {};
+    var notif = [];
+    if ($("c_perm").checked) notif.push({ matcher: "permission_prompt", hooks: [cmd] });
+    if ($("c_idle").checked) notif.push({ matcher: "idle_prompt",       hooks: [cmd] });
+    if (notif.length) hooks.Notification = notif;
+    if ($("c_stop").checked) hooks.Stop = [{ hooks: [cmd] }];
+    return JSON.stringify({ hooks: hooks }, null, 2);
+  }
+
+  $("gen").addEventListener("click", function(){
+    $("ps-out").textContent   = buildPS();
+    $("json-out").textContent = buildJSON();
+    $("out").classList.add("show");
+    $("out").scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+
+  // コピー
+  function toast(){ var t=$("toast"); t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); },1300); }
+  document.querySelectorAll("[data-copy]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-copy")==="ps" ? "ps-out" : "json-out";
+      var text = $(id).textContent;
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(toast, function(){ fallbackCopy(text); });
+      } else { fallbackCopy(text); }
+    });
+  });
+  function fallbackCopy(text){
+    var ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta);
+    ta.select(); try{ document.execCommand("copy"); toast(); }catch(e){} document.body.removeChild(ta);
+  }
+})();
+</script>
+</body>
+</html>
